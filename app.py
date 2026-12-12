@@ -1658,21 +1658,20 @@ def internal_server_error(error):
     )
 
 
+
 # ==================================================
 # DATABASE INITIALIZATION
 # ==================================================
 
+with app.app_context():
+    db.create_all()
+    print("GreenTrack database initialized successfully!")
+    print("Database tables:", list(db.metadata.tables.keys()))
+
+
+# ==================================================
+# RUN LOCAL DEVELOPMENT SERVER
+# ==================================================
+
 if __name__ == "__main__":
-
-    with app.app_context():
-
-        db.create_all()
-
-        print("GreenTrack database initialized successfully!")
-
-        print(
-            "Database tables:",
-            list(db.metadata.tables.keys())
-        )
-
     app.run(debug=True)
