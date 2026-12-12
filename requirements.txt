@@ -3,6 +3,8 @@ Flask-SQLAlchemy
 Flask-Login
 Flask-CORS
 Flask-Migrate
+Flask-WTF
 python-dotenv
 gunicorn
 PyMySQL
+psycopg2-binary
