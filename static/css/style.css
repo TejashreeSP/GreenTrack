@@ -1,0 +1,88 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f3f7f4;
+    margin: 0;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #e2f1e6, #f7faf7);
+}
+
+.login-card {
+    max-width: 430px;
+    width: 100%;
+    margin: 50px auto;
+    padding: 38px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0, 60, 30, 0.10);
+}
+
+.brand-icon {
+    font-size: 42px;
+}
+
+.login-card h2 {
+    color: #176b42;
+    font-weight: 700;
+}
+
+.login-card p {
+    color: #718078;
+}
+
+.login-card .form-control {
+    padding: 12px;
+    border-radius: 9px;
+}
+
+.login-card .btn {
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 9px;
+}
+
+.dashboard-page {
+    min-height: 100vh;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    min-height: 120px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+    border-left: 4px solid #24965b;
+    height: 100%;
+}
+
+.stat-card p {
+    color: #718078;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    color: #176b42;
+    font-weight: 700;
+    font-size: 25px;
+}
+
+@media (max-width: 576px) {
+    .login-card {
+        margin: 20px;
+        padding: 25px;
+    }
+
+    .dashboard-page .container-fluid {
+        padding: 15px !important;
+    }
+}

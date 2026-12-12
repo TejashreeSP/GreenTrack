@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GreenTrack | Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .chart-card {
+            background: #fff;
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 3px 16px rgba(0,0,0,.07);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .stat-card {
+            height: 100%;
+        }
+
+        @media (max-width: 576px) {
+            .chart-container {
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-dark bg-success px-4">
+
+        <a class="navbar-brand fw-bold"
+           href="{{ url_for('dashboard') }}">
+            🌿 GreenTrack
+        </a>
+
+        <div class="text-white d-flex align-items-center">
+
+            <span>
+                {{ current_user.name }}
+                ({{ current_user.role|title }})
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="d-inline">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <button class="btn btn-light btn-sm ms-3"
+                        type="submit">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+    </nav>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="container-fluid p-4">
+
+        <h2>Environmental Dashboard</h2>
+
+        <p class="text-muted">
+            Monitor your organization's environmental projects.
+        </p>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- SUMMARY CARDS -->
+        <div class="row g-3 mt-3">
+
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <p>Total Projects</p>
+                    <h2>{{ total_projects }}</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <p>Active Projects</p>
+                    <h2>{{ active_projects }}</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <p>Completed</p>
+                    <h2>{{ completed_projects }}</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <p>Total Target</p>
+                    <h2>{{ total_target }}</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <p>Achieved</p>
+                    <h2>{{ total_achieved }}</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <p>Overall Progress</p>
+                    <h2>{{ overall_progress }}%</h2>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- OVERALL PROGRESS -->
+        <section class="card mt-4 p-4 shadow-sm border-0">
+
+            <h5>Overall Environmental Progress</h5>
+
+            <div class="d-flex justify-content-between mt-3">
+
+                <span class="text-muted">
+                    Project Completion
+                </span>
+
+                <strong>{{ overall_progress }}%</strong>
+
+            </div>
+
+            <div class="progress mt-2" style="height: 18px;">
+
+                <div class="progress-bar bg-success"
+                     role="progressbar"
+                     style="width: {{ [[overall_progress, 100]|min, 0]|max }}%;"
+                     aria-valuenow="{{ overall_progress }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+
+                    {{ overall_progress }}%
+
+                </div>
+
+            </div>
+
+            <small class="text-muted mt-2">
+                {{ total_achieved }} achieved out of
+                {{ total_target }} total target.
+            </small>
+
+        </section>
+
+
+        <!-- ENVIRONMENTAL ANALYTICS -->
+        <section class="mt-4">
+
+            <div class="mb-3">
+
+                <h4 class="mb-1">
+                    Environmental Analytics
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Charts are generated from your GreenTrack database.
+                </p>
+
+            </div>
+
+
+            <div class="row g-4">
+
+                <!-- PROJECT TARGET VS ACHIEVED -->
+                <div class="col-12 col-xl-8">
+
+                    <div class="card chart-card p-3 p-md-4 h-100">
+
+                        <h5 class="mb-3">
+                            Project Target vs Achieved
+                        </h5>
+
+                        <div class="chart-container">
+
+                            <canvas id="projectChart"
+                                    aria-label="Project target versus achieved chart">
+                            </canvas>
+
+                        </div>
+
+                        {% if total_projects == 0 %}
+
+                            <p class="text-muted text-center mt-2">
+                                Add a project to see this chart.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- OVERALL PROGRESS DOUGHNUT -->
+                <div class="col-12 col-xl-4">
+
+                    <div class="card chart-card p-3 p-md-4 h-100">
+
+                        <h5 class="mb-3">
+                            Overall Progress Distribution
+                        </h5>
+
+                        <div class="chart-container">
+
+                            <canvas id="progressChart"
+                                    aria-label="Overall progress doughnut chart">
+                            </canvas>
+
+                        </div>
+
+                        {% if total_target == 0 %}
+
+                            <p class="text-muted text-center mt-2">
+                                Project target data will appear here.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- MONTHLY ACTIVITY CHART -->
+                <div class="col-12">
+
+                    <div class="card chart-card p-3 p-md-4">
+
+                        <h5 class="mb-3">
+                            Monthly Environmental Activity
+                        </h5>
+
+                        <div class="chart-container">
+
+                            <canvas id="monthlyChart"
+                                    aria-label="Monthly activity quantity chart">
+                            </canvas>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Shows the sum of activity quantities recorded
+                            in each of the last 12 months.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+        <section class="card mt-4 p-4 shadow-sm border-0">
+
+            <h5 class="mb-3">Quick Actions</h5>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{{ url_for('projects') }}"
+                   class="btn btn-success">
+                    View Environmental Projects
+                </a>
+
+                <a href="{{ url_for('activities') }}"
+                   class="btn btn-outline-success">
+                    View Activities
+                </a>
+
+                <a href="{{ url_for('add_activity') }}"
+                   class="btn btn-outline-success">
+                    + Add Activity
+                </a>
+
+                {% if current_user.role == 'admin' %}
+
+                    <a href="{{ url_for('add_project') }}"
+                       class="btn btn-outline-success">
+                        + Add New Project
+                    </a>
+
+                    <a href="{{ url_for('admin') }}"
+                       class="btn btn-outline-dark">
+                        Manage Users
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="text-center text-muted mt-5 mb-3">
+
+            <p>
+                © 2026 GreenTrack |
+                Environmental Project Management System
+            </p>
+
+            <small>
+                Building a sustainable future 🌱
+            </small>
+
+        </footer>
+
+    </main>
+
+
+    <!-- CHART DATA FROM FLASK -->
+    <!-- Jinja data is kept in HTML attributes instead of JavaScript -->
+
+    <div id="chart-data"
+         data-project-labels='{{ project_chart_labels | tojson | forceescape }}'
+         data-project-targets='{{ project_target_data | tojson | forceescape }}'
+         data-project-achieved='{{ project_achieved_data | tojson | forceescape }}'
+         data-monthly-labels='{{ monthly_activity_labels | tojson | forceescape }}'
+         data-monthly-values='{{ monthly_activity_data | tojson | forceescape }}'
+         data-achieved-total="{{ total_achieved }}"
+         data-remaining-total="{{ remaining_target }}">
+    </div>
+
+
+    <!-- CHART JAVASCRIPT -->
+    <script>
+
+        // READ DATA PROVIDED BY FLASK
+
+        const chartData = document.getElementById("chart-data");
+
+        const projectLabels = JSON.parse(
+            chartData.dataset.projectLabels
+        );
+
+        const projectTargets = JSON.parse(
+            chartData.dataset.projectTargets
+        );
+
+        const projectAchieved = JSON.parse(
+            chartData.dataset.projectAchieved
+        );
+
+        const monthlyLabels = JSON.parse(
+            chartData.dataset.monthlyLabels
+        );
+
+        const monthlyValues = JSON.parse(
+            chartData.dataset.monthlyValues
+        );
+
+        const achievedTotal = Number(
+            chartData.dataset.achievedTotal
+        );
+
+        const remainingTotal = Number(
+            chartData.dataset.remainingTotal
+        );
+
+
+        // CHART DEFAULT SETTINGS
+
+        Chart.defaults.font.family = "Arial, sans-serif";
+
+        Chart.defaults.plugins.legend.position = "bottom";
+
+
+        // CHART 1: PROJECT TARGET VS ACHIEVED
+
+        new Chart(
+            document.getElementById("projectChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: projectLabels,
+
+                    datasets: [
+
+                        {
+                            label: "Target",
+                            data: projectTargets,
+                            backgroundColor: "#a7d7b5",
+                            borderRadius: 5
+                        },
+
+                        {
+                            label: "Achieved",
+                            data: projectAchieved,
+                            backgroundColor: "#198754",
+                            borderRadius: 5
+                        }
+
+                    ]
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: "Quantity"
+                            }
+                        }
+
+                    },
+
+                    plugins: {
+
+                        tooltip: {
+                            mode: "index",
+                            intersect: false
+                        }
+
+                    }
+
+                }
+            }
+        );
+
+
+        // CHART 2: OVERALL PROGRESS DISTRIBUTION
+
+        new Chart(
+            document.getElementById("progressChart"),
+            {
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Achieved",
+                        "Remaining"
+                    ],
+
+                    datasets: [
+
+                        {
+                            data: [
+                                achievedTotal,
+                                remainingTotal
+                            ],
+
+                            backgroundColor: [
+                                "#198754",
+                                "#e9ecef"
+                            ],
+
+                            borderWidth: 0
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    cutout: "68%",
+
+                    plugins: {
+
+                        legend: {
+                            position: "bottom"
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+
+        // CHART 3: MONTHLY ENVIRONMENTAL ACTIVITY
+
+        new Chart(
+            document.getElementById("monthlyChart"),
+            {
+                type: "line",
+
+                data: {
+
+                    labels: monthlyLabels,
+
+                    datasets: [
+
+                        {
+                            label: "Activity quantity",
+
+                            data: monthlyValues,
+
+                            borderColor: "#198754",
+
+                            backgroundColor:
+                                "rgba(25, 135, 84, 0.12)",
+
+                            fill: true,
+
+                            tension: 0.3,
+
+                            pointRadius: 4,
+
+                            pointBackgroundColor: "#198754"
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: "Quantity"
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

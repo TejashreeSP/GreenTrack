@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+
+{% block title %}Audit History | GreenTrack{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-success">Audit History</h2>
+            <p class="text-muted">
+                Track user actions and changes made in GreenTrack.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin') }}" class="btn btn-success">
+            Back to User Management
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Audit Records</h6>
+                    <h2 class="fw-bold text-success">
+                        {{ audit_logs|length }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Activity Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-success">
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Project</th>
+                            <th>Details</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for log in audit_logs %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ log.user_name }}</td>
+
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ log.action }}
+                                </span>
+                            </td>
+
+                            <td>{{ log.project_name or 'N/A' }}</td>
+
+                            <td>{{ log.details or 'No details' }}</td>
+
+                            <td>
+                                {% if log.timestamp %}
+                                    {{ log.timestamp.strftime('%d-%m-%Y %I:%M %p') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No audit records available yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

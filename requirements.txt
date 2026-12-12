@@ -1,0 +1,8 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-CORS
+Flask-Migrate
+python-dotenv
+gunicorn
+PyMySQL
